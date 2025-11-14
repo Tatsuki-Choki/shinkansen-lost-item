@@ -2,8 +2,9 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { saveRecord } from "@/lib/storage";
-import { getSortedStations } from "@/data/stations";
+import StationSelect from "@/components/StationSelect";
 import { toast } from "sonner";
+import { ArrowLeftRight, Clock } from "lucide-react";
 
 export default function InputForm() {
   const [, setLocation] = useLocation();
@@ -14,12 +15,13 @@ export default function InputForm() {
   const [time, setTime] = useState("12:00");
   const [departureStation, setDepartureStation] = useState("東京");
   const [arrivalStation, setArrivalStation] = useState("新大阪");
-  const [trainName, setTrainName] = useState("");
+  const [trainType, setTrainType] = useState("のぞみ");
+  const [trainNumber, setTrainNumber] = useState("");
   const [carNumber, setCarNumber] = useState("1");
   const [rowNumber, setRowNumber] = useState("1");
   const [seat, setSeat] = useState("A");
 
-  const stations = getSortedStations();
+
   const carNumbers = Array.from({ length: 16 }, (_, i) => (i + 1).toString());
   const rowNumbers = Array.from({ length: 20 }, (_, i) => (i + 1).toString());
   const seats = ["A", "B", "C", "D", "E"];
@@ -27,10 +29,12 @@ export default function InputForm() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!trainName.trim()) {
-      toast.error("列車名を入力してください");
+    if (!trainNumber.trim()) {
+      toast.error("列車番号を入力してください");
       return;
     }
+
+    const trainName = `${trainType}${trainNumber}号`;
 
     try {
       saveRecord({
@@ -38,7 +42,7 @@ export default function InputForm() {
         time,
         departureStation,
         arrivalStation,
-        trainName,
+        trainName: trainName,
         carNumber,
         rowNumber,
         seat,
@@ -75,74 +79,110 @@ export default function InputForm() {
         </div>
 
         {/* 乗車駅 */}
-        <div className="space-y-2">
-          <label htmlFor="departure" className="block text-sm font-medium">
-            乗車駅
-          </label>
-          <select
-            id="departure"
-            value={departureStation}
-            onChange={(e) => setDepartureStation(e.target.value)}
-            className="w-full px-4 py-3 border border-input rounded-md bg-background text-base"
-            required
+        <StationSelect
+          id="departure"
+          value={departureStation}
+          onChange={setDepartureStation}
+          label="乗車駅"
+        />
+
+        {/* 駅入れ替えボタン */}
+        <div className="flex justify-center -my-2">
+          <button
+            type="button"
+            onClick={() => {
+              const temp = departureStation;
+              setDepartureStation(arrivalStation);
+              setArrivalStation(temp);
+              toast.success("乗車駅と降車駅を入れ替えました");
+            }}
+            className="p-2 rounded-full hover:bg-accent/20 transition-colors"
+            aria-label="乗車駅と降車駅を入れ替える"
           >
-            {stations.map((station, index) => (
-              <option key={index} value={station.name}>
-                {station.isPrimary ? `★ ${station.name}` : station.name}
-              </option>
-            ))}
-          </select>
+            <ArrowLeftRight className="w-6 h-6 text-primary" />
+          </button>
         </div>
 
         {/* 降車駅 */}
-        <div className="space-y-2">
-          <label htmlFor="arrival" className="block text-sm font-medium">
-            降車駅
-          </label>
-          <select
-            id="arrival"
-            value={arrivalStation}
-            onChange={(e) => setArrivalStation(e.target.value)}
-            className="w-full px-4 py-3 border border-input rounded-md bg-background text-base"
-            required
-          >
-            {stations.map((station, index) => (
-              <option key={index} value={station.name}>
-                {station.isPrimary ? `★ ${station.name}` : station.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <StationSelect
+          id="arrival"
+          value={arrivalStation}
+          onChange={setArrivalStation}
+          label="降車駅"
+        />
 
         {/* 乗車時間 */}
         <div className="space-y-2">
           <label htmlFor="time" className="block text-sm font-medium">
             乗車時間
           </label>
-          <input
-            id="time"
-            type="time"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-            className="w-full px-4 py-3 border border-input rounded-md bg-background text-base"
-            required
-          />
+          <div className="flex gap-2">
+            <input
+              id="time"
+              type="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              className="flex-1 px-4 py-3 border border-input rounded-md bg-background text-base"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                setTime(`${hours}:${minutes}`);
+                toast.success("現在時刻を入力しました");
+              }}
+              className="px-4 py-3 border border-input rounded-md bg-background hover:bg-accent/20 transition-colors flex items-center gap-2"
+            >
+              <Clock className="w-5 h-5" />
+              <span className="text-sm">現在時刻</span>
+            </button>
+          </div>
         </div>
 
-        {/* 列車名 */}
+        {/* 列車種別と番号 */}
         <div className="space-y-2">
-          <label htmlFor="trainName" className="block text-sm font-medium">
-            列車名
+          <label className="block text-sm font-medium">
+            列車種別
           </label>
-          <input
-            id="trainName"
-            type="text"
-            value={trainName}
-            onChange={(e) => setTrainName(e.target.value)}
-            placeholder="例: のぞみ123号"
-            className="w-full px-4 py-3 border border-input rounded-md bg-background text-base"
-            required
-          />
+          <div className="grid grid-cols-3 gap-2">
+            {['のぞみ', 'ひかり', 'こだま', 'みずほ', 'さくら', 'つばめ'].map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setTrainType(type)}
+                className={`px-4 py-3 rounded-md border transition-colors ${
+                  trainType === type
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-background border-input hover:bg-accent/20'
+                }`}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 列車番号 */}
+        <div className="space-y-2">
+          <label htmlFor="trainNumber" className="block text-sm font-medium">
+            列車番号
+          </label>
+          <div className="flex items-center gap-2">
+            <span className="text-base font-medium">{trainType}</span>
+            <input
+              id="trainNumber"
+              type="text"
+              value={trainNumber}
+              onChange={(e) => setTrainNumber(e.target.value)}
+              placeholder="123"
+              className="flex-1 px-4 py-3 border border-input rounded-md bg-background text-base"
+              required
+            />
+            <span className="text-base">号</span>
+          </div>
         </div>
 
         {/* 座席情報 */}
