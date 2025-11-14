@@ -262,48 +262,42 @@ export default function InputForm() {
           <label className="block text-sm font-medium">
             座席
           </label>
-          <div className="flex items-center justify-center gap-1">
-            <div className="flex flex-col items-center">
-              <span className="text-xs text-muted-foreground mb-1">窓側</span>
-              <div className="flex gap-1">
-                {['A', 'B', 'C'].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSeat(s)}
-                    className={`w-12 h-12 rounded-md border transition-colors ${
-                      seat === s
-                        ? 'bg-primary text-primary-foreground border-primary'
-                        : 'bg-background border-input hover:bg-accent/20'
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
+          <div className="flex items-center justify-center gap-2">
+            <span className="text-xs text-muted-foreground">窓側</span>
+            <div className="flex gap-1">
+              {['A', 'B', 'C'].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSeat(s)}
+                  className={`w-12 h-12 rounded-md border transition-colors ${
+                    seat === s
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-background border-input hover:bg-accent/20'
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
             </div>
-            <div className="w-8 text-center text-xs text-muted-foreground">
-              通路
+            <div className="w-4"></div>
+            <div className="flex gap-1">
+              {['D', 'E'].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSeat(s)}
+                  className={`w-12 h-12 rounded-md border transition-colors ${
+                    seat === s
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-background border-input hover:bg-accent/20'
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
             </div>
-            <div className="flex flex-col items-center">
-              <span className="text-xs text-muted-foreground mb-1">窓側</span>
-              <div className="flex gap-1">
-                {['D', 'E'].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSeat(s)}
-                    className={`w-12 h-12 rounded-md border transition-colors ${
-                      seat === s
-                        ? 'bg-primary text-primary-foreground border-primary'
-                        : 'bg-background border-input hover:bg-accent/20'
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <span className="text-xs text-muted-foreground">窓側</span>
           </div>
         </div>
 
