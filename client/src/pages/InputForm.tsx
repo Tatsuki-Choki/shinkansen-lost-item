@@ -16,6 +16,7 @@ export default function InputForm() {
   const [departureStation, setDepartureStation] = useState("東京");
   const [arrivalStation, setArrivalStation] = useState("新大阪");
   const [trainType, setTrainType] = useState("のぞみ");
+  const [customTrainType, setCustomTrainType] = useState("");
   const [trainNumber, setTrainNumber] = useState("");
   const [carNumber, setCarNumber] = useState("1");
   const [rowNumber, setRowNumber] = useState("1");
@@ -23,18 +24,24 @@ export default function InputForm() {
 
 
   const carNumbers = Array.from({ length: 16 }, (_, i) => (i + 1).toString());
-  const rowNumbers = Array.from({ length: 20 }, (_, i) => (i + 1).toString());
+  const rowNumbers = Array.from({ length: 20 }, (_, i) => (i + 1));
   const seats = ["A", "B", "C", "D", "E"];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!trainNumber.trim()) {
-      toast.error("列車番号を入力してください");
+    // 列車種別の決定（「その他」の場合は手動入力値を使用）
+    const finalTrainType = trainType === 'その他' ? customTrainType : trainType;
+    
+    if (trainType === 'その他' && !customTrainType.trim()) {
+      toast.error("列車種別を入力してください");
       return;
     }
 
-    const trainName = `${trainType}${trainNumber}号`;
+    // 列車番号が空欄の場合は「列車番号不明」とする
+    const trainName = trainNumber.trim() 
+      ? `${finalTrainType}${trainNumber}号`
+      : `${finalTrainType}（列車番号不明）`;
 
     try {
       saveRecord({
@@ -62,7 +69,8 @@ export default function InputForm() {
       </header>
 
       {/* フォーム */}
-      <form onSubmit={handleSubmit} className="container max-w-2xl py-6 space-y-6">
+      <div className="container max-w-2xl py-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {/* 乗車日 */}
         <div className="space-y-2">
           <label htmlFor="date" className="block text-sm font-medium">
@@ -87,7 +95,7 @@ export default function InputForm() {
         />
 
         {/* 駅入れ替えボタン */}
-        <div className="flex justify-center -my-2">
+        <div className="flex justify-center -my-3">
           <button
             type="button"
             onClick={() => {
@@ -148,7 +156,7 @@ export default function InputForm() {
             列車種別
           </label>
           <div className="grid grid-cols-3 gap-2">
-            {['のぞみ', 'ひかり', 'こだま', 'みずほ', 'さくら', 'つばめ'].map((type) => (
+            {['のぞみ', 'ひかり', 'こだま', 'みずほ', 'さくら', 'つばめ', 'その他'].map((type) => (
               <button
                 key={type}
                 type="button"
@@ -165,21 +173,38 @@ export default function InputForm() {
           </div>
         </div>
 
+        {/* その他の場合の手動入力 */}
+        {trainType === 'その他' && (
+          <div className="space-y-2">
+            <label htmlFor="customTrainType" className="block text-sm font-medium">
+              列車種別を入力してください
+            </label>
+            <input
+              id="customTrainType"
+              type="text"
+              value={customTrainType}
+              onChange={(e) => setCustomTrainType(e.target.value)}
+              placeholder="例: はやぶさ、かがやきなど"
+              className="w-full px-4 py-3 border border-input rounded-md bg-background text-base"
+              required
+            />
+          </div>
+        )}
+
         {/* 列車番号 */}
         <div className="space-y-2">
           <label htmlFor="trainNumber" className="block text-sm font-medium">
-            列車番号
+            列車番号（任意）
           </label>
           <div className="flex items-center gap-2">
-            <span className="text-base font-medium">{trainType}</span>
+            <span className="text-base font-medium">{trainType === 'その他' ? customTrainType || 'その他' : trainType}</span>
             <input
               id="trainNumber"
               type="text"
               value={trainNumber}
               onChange={(e) => setTrainNumber(e.target.value)}
-              placeholder="123"
+              placeholder="123（空欄可）"
               className="flex-1 px-4 py-3 border border-input rounded-md bg-background text-base"
-              required
             />
             <span className="text-base">号</span>
           </div>
@@ -220,28 +245,60 @@ export default function InputForm() {
               >
                 {rowNumbers.map((num) => (
                   <option key={num} value={num}>
-                    {num}番
+                    {num}列目
                   </option>
                 ))}
               </select>
             </div>
-            <div>
-              <label htmlFor="seat" className="block text-xs text-muted-foreground mb-1">
-                席
-              </label>
-              <select
-                id="seat"
-                value={seat}
-                onChange={(e) => setSeat(e.target.value)}
-                className="w-full px-3 py-2 border border-input rounded-md bg-background text-sm"
-                required
-              >
-                {seats.map((s) => (
-                  <option key={s} value={s}>
-                    {s}席
-                  </option>
+          </div>
+        </div>
+
+        {/* 座席選択（ボタン形式） */}
+        <div className="space-y-2">
+          <label className="block text-sm font-medium">
+            座席
+          </label>
+          <div className="flex items-center justify-center gap-1">
+            <div className="flex flex-col items-center">
+              <span className="text-xs text-muted-foreground mb-1">窓側</span>
+              <div className="flex gap-1">
+                {['A', 'B', 'C'].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSeat(s)}
+                    className={`w-12 h-12 rounded-md border transition-colors ${
+                      seat === s
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background border-input hover:bg-accent/20'
+                    }`}
+                  >
+                    {s}
+                  </button>
                 ))}
-              </select>
+              </div>
+            </div>
+            <div className="w-8 text-center text-xs text-muted-foreground">
+              通路
+            </div>
+            <div className="flex flex-col items-center">
+              <span className="text-xs text-muted-foreground mb-1">窓側</span>
+              <div className="flex gap-1">
+                {['D', 'E'].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSeat(s)}
+                    className={`w-12 h-12 rounded-md border transition-colors ${
+                      seat === s
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background border-input hover:bg-accent/20'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -261,6 +318,7 @@ export default function InputForm() {
           </Button>
         </div>
       </form>
+      </div>
     </div>
   );
 }
