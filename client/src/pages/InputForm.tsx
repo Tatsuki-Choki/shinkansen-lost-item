@@ -81,21 +81,23 @@ export default function InputForm() {
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full px-4 py-3 border border-input rounded-md bg-background text-base"
+            className="w-full max-w-full px-4 py-3 border border-input rounded-md bg-background text-base"
             required
           />
         </div>
 
-        {/* 乗車駅 */}
-        <StationSelect
-          id="departure"
-          value={departureStation}
-          onChange={setDepartureStation}
-          label="乗車駅"
-        />
-
-        {/* 駅入れ替えボタン */}
-        <div className="flex justify-center -my-3">
+        {/* 乗車駅と降車駅 */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <div className="flex-1">
+              <StationSelect
+                id="departure"
+                value={departureStation}
+                onChange={setDepartureStation}
+                label="乗車駅"
+              />
+            </div>
+            <div className="flex justify-center pt-6">
           <button
             type="button"
             onClick={() => {
@@ -109,15 +111,17 @@ export default function InputForm() {
           >
             <ArrowLeftRight className="w-6 h-6 text-primary" />
           </button>
+            </div>
+            <div className="flex-1">
+              <StationSelect
+                id="arrival"
+                value={arrivalStation}
+                onChange={setArrivalStation}
+                label="降車駅"
+              />
+            </div>
+          </div>
         </div>
-
-        {/* 降車駅 */}
-        <StationSelect
-          id="arrival"
-          value={arrivalStation}
-          onChange={setArrivalStation}
-          label="降車駅"
-        />
 
         {/* 乗車時間 */}
         <div className="space-y-2">
@@ -155,13 +159,13 @@ export default function InputForm() {
           <label className="block text-sm font-medium">
             列車種別
           </label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-4 gap-2">
             {['のぞみ', 'ひかり', 'こだま', 'みずほ', 'さくら', 'つばめ', 'その他'].map((type) => (
               <button
                 key={type}
                 type="button"
                 onClick={() => setTrainType(type)}
-                className={`px-4 py-3 rounded-md border transition-colors ${
+                className={`px-3 py-2 rounded-md border transition-colors text-sm ${
                   trainType === type
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-background border-input hover:bg-accent/20'
