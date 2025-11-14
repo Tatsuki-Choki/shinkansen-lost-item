@@ -68,7 +68,7 @@ export default function History() {
                     {record.trainName}
                   </div>
                   <div className="text-sm">
-                    {record.carNumber}号車 {record.rowNumber}番 {record.seat}席
+                    {record.carNumber}号車 {record.rowNumber}列目 {record.seat}席
                   </div>
                 </div>
               </button>

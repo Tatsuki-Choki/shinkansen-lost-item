@@ -32,7 +32,7 @@ export default function Inquiry() {
     return `${date.getMonth() + 1}月${date.getDate()}日`;
   };
 
-  const inquiryText = `${formatDate(record.date)}、${record.time}頃に${record.departureStation}駅から乗車した「${record.trainName}」の${record.carNumber}号車、${record.rowNumber}番の${record.seat}席です。`;
+  const inquiryText = `${formatDate(record.date)}、${record.time}頃に${record.departureStation}駅から乗車した「${record.trainName}」の${record.carNumber}号車、${record.rowNumber}列目の${record.seat}席です。`;
 
   const handleCopy = async () => {
     try {
